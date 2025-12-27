@@ -1,0 +1,70 @@
+import React, { createContext, useState } from "react";
+import all_product from "../Components/Assets/all_product";
+
+export const ShopContext = createContext(null);
+
+const getDefaultCart = () => {
+  let cart = {};
+  all_product.forEach((product) => {
+    cart[product.id] = 0;
+  });
+  return cart;
+};
+
+const ShopContextProvider = ({ children }) => {
+  const [cartItems, setCartItems] = useState(getDefaultCart());
+
+  const addToCart = (itemId) => {
+    setCartItems((prev) => ({
+      ...prev,
+      [itemId]: prev[itemId] + 1,
+    }));
+  };
+
+  const removeFromCart = (itemId) => {
+    setCartItems((prev) => ({
+      ...prev,
+      [itemId]: Math.max(prev[itemId] - 1, 0),
+    }));
+  };
+
+  const getTotalCartAmount = () => {
+    let totalAmount = 0;
+    for (const item in cartItems) {
+      if (cartItems[item] > 0) {
+        const itemInfo = all_product.find(
+          (product) => product.id === Number(item)
+        );
+        if (itemInfo) {
+          totalAmount += itemInfo.new_price * cartItems[item];
+        }
+      }
+    }
+    return totalAmount;
+  };
+
+  const getTotalCartitems = () => {
+    let totalItem = 0;
+    for (const item in cartItems) {
+      totalItem += cartItems[item];
+    }
+    return totalItem;
+  };
+
+  const contextValue = {
+    all_product,
+    cartItems,
+    addToCart,
+    removeFromCart,
+    getTotalCartAmount,
+    getTotalCartitems,
+  };
+
+  return (
+    <ShopContext.Provider value={contextValue}>
+      {children}
+    </ShopContext.Provider>
+  );
+};
+
+export default ShopContextProvider;
